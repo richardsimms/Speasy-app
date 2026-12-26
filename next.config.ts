@@ -4,8 +4,22 @@ import { withSentryConfig } from '@sentry/nextjs';
 import createNextIntlPlugin from 'next-intl/plugin';
 import './src/libs/Env';
 
+// Speasy is closed. Its story now lives on the portfolio.
+const CASE_STUDY_URL = 'https://www.rsimms.com/case-studies/speasy';
+
 // Define the base Next.js configuration
 const baseConfig: NextConfig = {
+  // These run before middleware and before files in `public`.
+  // API routes and Next.js internals are left alone. Podcast feeds are handled in `src/middleware.ts`.
+  async redirects() {
+    return [
+      {
+        source: '/((?!api/|_next/|_vercel/|monitoring).*)',
+        destination: CASE_STUDY_URL,
+        permanent: true,
+      },
+    ];
+  },
   devIndicators: {
     position: 'bottom-right',
   },

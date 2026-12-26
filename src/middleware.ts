@@ -40,6 +40,15 @@ export default async function middleware(
   request: NextRequest,
   event: NextFetchEvent,
 ) {
+  // Speasy is closed. 410 tells podcast apps to stop checking these feeds.
+  // This comes before Arcjet, which can answer podcast apps with a 403 instead.
+  if (request.nextUrl.pathname.startsWith('/api/feeds/')) {
+    return new NextResponse('This podcast feed has ended. Speasy is closed.', {
+      status: 410,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+
   // Skip Clerk middleware for webhook routes (they need to be public)
   const isWebhookRoute = request.nextUrl.pathname.startsWith('/api/webhooks');
 

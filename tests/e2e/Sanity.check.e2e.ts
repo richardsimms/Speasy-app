@@ -12,24 +12,23 @@ import { expect, test } from '@playwright/test';
 // You can't use `goto` function directly with a relative path like with other *.e2e.ts tests.
 // Check the example at https://feedback.checklyhq.com/changelog/new-changelog-436
 
+const CASE_STUDY_URL = 'https://www.rsimms.com/case-studies/speasy';
+
 test.describe('Sanity', () => {
-  test.describe('Static pages', () => {
-    test('should display the homepage', async ({ page, baseURL }) => {
-      await page.goto(`${baseURL}/`);
+  test.describe('Closed site', () => {
+    for (const path of ['/', '/about', '/fr/blog', '/favicon.ico']) {
+      test(`should redirect ${path} to the case study`, async ({ request, baseURL }) => {
+        const response = await request.get(`${baseURL}${path}`, { maxRedirects: 0 });
 
-      await expect(
-        page.getByRole('heading', { name: /discover/i }),
-      ).toBeVisible();
-    });
+        expect(response.status()).toBe(308);
+        expect(response.headers().location).toBe(CASE_STUDY_URL);
+      });
+    }
 
-    test('should navigate to the about page', async ({ page, baseURL }) => {
-      await page.goto(`${baseURL}/about`);
+    test('should tell podcast apps that feeds are gone', async ({ request, baseURL }) => {
+      const response = await request.get(`${baseURL}/api/feeds/any-user/default`);
 
-      await expect(page).toHaveURL(/\/about\/?$/);
-
-      await expect(
-        page.getByRole('heading', { name: /reclaim your time/i }),
-      ).toBeVisible();
+      expect(response.status()).toBe(410);
     });
   });
 });
